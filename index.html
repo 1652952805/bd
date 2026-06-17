@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <title>安全警告</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #000;
+      color: #0f0;
+      font-family: "Courier New", monospace;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* 代码雨背景 */
+    #matrix {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      opacity: 0.3;
+    }
+
+    /* 主内容 */
+    #main {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    /* 警告图标 */
+    .warning-icon {
+      font-size: 60px;
+      margin-bottom: 20px;
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.1);
+        opacity: 0.7;
+      }
+    }
+
+    /* 大标题 */
+    .title {
+      font-size: 22px;
+      color: #ff3333;
+      text-align: center;
+      margin-bottom: 15px;
+      font-weight: bold;
+      text-shadow: 0 0 10px #ff3333;
+      animation: flicker 0.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0.6;
+      }
+    }
+
+    /* 扫描线 */
+    .scan-line {
+      width: 100%;
+      height: 2px;
+      background: #0f0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 20;
+      box-shadow: 0 0 10px #0f0;
+      animation: scan 3s linear infinite;
+    }
+
+    @keyframes scan {
+      0% {
+        top: 0;
+      }
+
+      100% {
+        top: 100%;
+      }
+    }
+
+    /* 信息框 */
+    .info-box {
+      background: rgba(0, 20, 0, 0.9);
+      border: 1px solid #0f0;
+      border-radius: 4px;
+      padding: 15px;
+      width: 100%;
+      max-width: 350px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .info-box .label {
+      color: #ff3333;
+      font-weight: bold;
+    }
+
+    .info-box .value {
+      color: #0f0;
+    }
+
+    /* 进度条 */
+    .progress-container {
+      width: 100%;
+      max-width: 350px;
+      height: 20px;
+      background: #111;
+      border: 1px solid #0f0;
+      border-radius: 3px;
+      overflow: hidden;
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #ff3333;
+      width: 0%;
+      transition: width 0.3s;
+      box-shadow: 0 0 10px #ff3333;
+    }
+
+    .progress-text {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: #fff;
+      z-index: 2;
+    }
+
+    /* 终端输出 */
+    .terminal {
+      width: 100%;
+      max-width: 350px;
+      height: 120px;
+      background: rgba(0, 10, 0, 0.95);
+      border: 1px solid #0f0;
+      border-radius: 4px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.6;
+      overflow: hidden;
+      color: #0f0;
+      margin-bottom: 20px;
+    }
+
+    .terminal .line {
+      opacity: 0;
+      animation: fadeIn 0.3s forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* 按钮 */
+    .btn {
+      padding: 12px 40px;
+      background: #ff3333;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      animation: shake 0.5s ease-in-out infinite;
+      margin-bottom: 10px;
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      25% {
+        transform: translateX(-3px);
+      }
+
+      75% {
+        transform: translateX(3px);
+      }
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #666;
+      text-align: center;
+    }
+
+    /* 弹窗 */
+    .popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #1a1a1a;
+      border: 2px solid #ff3333;
+      border-radius: 8px;
+      padding: 20px;
+      z-index: 100;
+      display: none;
+      text-align: center;
+      min-width: 280px;
+    }
+
+    .popup.show {
+      display: block;
+    }
+
+    .popup h3 {
+      color: #ff3333;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+
+    .popup p {
+      color: #ccc;
+      font-size: 14px;
+      margin-bottom: 15px;
+      line-height: 1.5;
+    }
+
+    .popup-btn {
+      padding: 8px 30px;
+      background: #ff3333;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* 最终整蛊画面 */
+    .final-prank {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #000;
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .final-prank.show {
+      display: flex;
+    }
+
+    .final-prank .big-emoji {
+      font-size: 100px;
+      margin-bottom: 20px;
+    }
+
+    .final-prank h1 {
+      color: #0f0;
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+
+    .final-prank p {
+      color: #888;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 30px;
+    }
+
+    .final-prank .share-btn {
+      padding: 12px 40px;
+      background: #07c160;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 17px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 代码雨canvas -->
+  <canvas id="matrix"></canvas>
+
+  <!-- 扫描线 -->
+  <div class="scan-line"></div>
+
+  <!-- 主内容 -->
+  <div id="main">
+    <div class="warning-icon">⚠️</div>
+    <div class="title">【系统安全警告】</div>
+
+    <div class="info-box">
+      <div><span class="label">威胁类型：</span><span class="value" id="threat">Trojan.Android.Banker</span></div>
+      <div><span class="label">危险等级：</span><span class="value" style="color:#ff3333">🔴 极高危</span></div>
+      <div><span class="label">感染文件：</span><span class="value" id="infected">/system/bin/su</span></div>
+      <div><span class="label">IP地址：</span><span class="value" id="ip">192.168.X.X</span></div>
+      <div><span class="label">设备型号：</span><span class="value" id="device">检测中...</span></div>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+      <div class="progress-text" id="progressText">正在清除病毒... 0%</div>
+    </div>
+
+    <div class="terminal" id="terminal"></div>
+
+    <button class="btn" id="fixBtn" onclick="startFix()">🔴 立即清除病毒</button>
+    <div class="hint">点击按钮清除威胁（剩余时间: <span id="countdown">60</span>秒）</div>
+  </div>
+
+  <!-- 弹窗 -->
+  <div class="popup" id="popup">
+    <h3>⚠️ 清除失败！</h3>
+    <p id="popupText">病毒已深入系统底层，常规清除无效！</p>
+    <button class="popup-btn" onclick="closePopup()">确定</button>
+  </div>
+
+  <!-- 最终整蛊 -->
+  <div class="final-prank" id="finalPrank">
+    <div class="big-emoji">😂</div>
+    <h1>你被骗了！</h1>
+    <p>这只是个HTML网页<br>你的手机很安全，没有任何病毒<br>快转发给下一个受害者吧！</p>
+    <button class="share-btn" onclick="location.reload()">再来一次</button>
+  </div>
+
+  <script>
+    // ===== 代码雨 =====
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const chars = '0123456789ABCDEF@#$%&*アイウエオカキクケコ';
+    const fontSize = 14;
+    const columns = Math.floor(canvas.width / fontSize);
+    const drops = Array(columns).fill(1);
+
+    function drawMatrix() {
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#0f0';
+      ctx.font = fontSize + 'px monospace';
+
+      for (let i = 0; i < drops.length; i++) {
+        const text = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+    setInterval(drawMatrix, 50);
+
+    // ===== 获取设备信息 =====
+    document.getElementById('device').textContent = navigator.platform || 'Android';
+    document.getElementById('ip').textContent = '192.168.' + Math.floor(Math.random() * 255) + '.' + Math.floor(Math.random() * 255);
+
+    // ===== 终端输出 =====
+    const terminal = document.getElementById('terminal');
+    const logs = [
+      '> 扫描系统分区...',
+      '> 发现可疑进程: com.android.trojan',
+      '> 尝试终止进程... [失败]',
+      '> 检测到Root权限被获取',
+      '> 银行账户信息正在被上传...',
+      '> 警告：通讯录已被读取',
+      '> 警告：短信记录已被读取',
+      '> 警告：相册已被上传至远程服务器',
+      '> 尝试隔离病毒... [失败]',
+      '> 系统完整性检查失败',
+      '> 建议立即清除！',
+    ];
+
+    let logIndex = 0;
+    function addLog() {
+      if (logIndex < logs.length) {
+        const line = document.createElement('div');
+        line.className = 'line';
+        line.textContent = logs[logIndex];
+        line.style.color = logIndex > 4 ? '#ff3333' : '#0f0';
+        terminal.appendChild(line);
+        terminal.scrollTop = terminal.scrollHeight;
+        logIndex++;
+        setTimeout(addLog, 800 + Math.random() * 600);
+      }
+    }
+    setTimeout(addLog, 500);
+
+    // ===== 倒计时 =====
+    let countdown = 60;
+    const countdownEl = document.getElementById('countdown');
+    setInterval(() => {
+      if (countdown > 0) {
+        countdown--;
+        countdownEl.textContent = countdown;
+        if (countdown <= 10) countdownEl.style.color = '#ff3333';
+      }
+    }, 1000);
+
+    // ===== 点击清除按钮 =====
+    let fixStage = 0;
+    function startFix() {
+      const btn = document.getElementById('fixBtn');
+      const bar = document.getElementById('progressBar');
+      const text = document.getElementById('progressText');
+
+      if (fixStage === 0) {
+        btn.style.display = 'none';
+        let progress = 0;
+        const interval = setInterval(() => {
+          progress += Math.random() * 5;
+          if (progress >= 95) {
+            progress = 95;
+            clearInterval(interval);
+            setTimeout(() => showPopup('病毒已变异！清除进度卡在95%，需要高级清除模式！'), 500);
+          }
+          bar.style.width = progress + '%';
+          text.textContent = '正在清除病毒... ' + Math.floor(progress) + '%';
+        }, 200);
+        fixStage = 1;
+
+        // 震动
+        if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+      }
+    }
+
+    // ===== 弹窗 =====
+    function showPopup(msg) {
+      document.getElementById('popupText').textContent = msg;
+      document.getElementById('popup').classList.add('show');
+      if (navigator.vibrate) navigator.vibrate([300, 100, 300]);
+    }
+
+    function closePopup() {
+      document.getElementById('popup').classList.remove('show');
+      fixStage++;
+
+      if (fixStage === 2) {
+        setTimeout(() => {
+          showPopup('系统核心已被感染！手机将在30秒后强制格式化！');
+          document.querySelector('.popup-btn').textContent = '尝试阻止';
+        }, 500);
+      } else if (fixStage === 3) {
+        document.getElementById('main').style.display = 'none';
+        document.getElementById('popup').classList.remove('show');
+        document.body.style.background = '#000';
+        setTimeout(() => {
+          document.getElementById('finalPrank').classList.add('show');
+        }, 1500);
+      }
+    }
+
+    // ===== 阻止返回 =====
+    history.pushState(null, null, location.href);
+    window.onpopstate = () => {
+      history.pushState(null, null, location.href);
+      if (navigator.vibrate) navigator.vibrate(200);
+    };
+
+    // ===== 随机感染文件 =====
+    const files = [
+      '/system/bin/su',
+      '/data/data/com.android.systemui',
+      '/system/framework/services.jar',
+      '/data/misc/wifi/wpa_supplicant.conf',
+      '/sdcard/DCIM/Camera/',
+    ];
+    setInterval(() => {
+      document.getElementById('infected').textContent = files[Math.floor(Math.random() * files.length)];
+    }, 2000);
+
+    // ===== 点击屏幕震动 =====
+    document.addEventListener('click', () => {
+      if (navigator.vibrate) navigator.vibrate(30);
+    });
+
+    // ===== 禁止交互 =====
+    document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+    document.addEventListener('contextmenu', e => e.preventDefault());
+  </script>
+</body>
+
+</html>
